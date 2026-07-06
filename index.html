@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X Growth Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
+<style>
+  :root{--bg:#04060c;--neon:#1d9bf0;--neon2:#22d3ee;--deep:#0066ff;--ink:#eaf3ff;--sub:#8296b0;--line:rgba(56,189,248,.22);--card:rgba(10,16,28,.55)}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:'Inter',-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:48px 16px;position:relative;overflow-x:hidden}
+  #stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+  .glow{position:fixed;z-index:0;filter:blur(80px);opacity:.5;pointer-events:none}
+  .glow.a{top:-120px;left:-80px;width:380px;height:380px;background:radial-gradient(circle,#0a4a8f,transparent 70%)}
+  .glow.b{bottom:-140px;right:-100px;width:420px;height:420px;background:radial-gradient(circle,#0a3a6f,transparent 70%)}
+  .wrap{width:100%;max-width:560px;position:relative;z-index:1}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .markWrap{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .brand .mark{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(34,211,238,.55))}
+  .brand h1{font-family:'Space Grotesk',sans-serif;font-size:26px;margin:0;background:linear-gradient(90deg,#eaf3ff,#22d3ee 60%,#1d9bf0);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.4px}
+  .card{position:relative;background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:26px;margin-bottom:18px;box-shadow:0 24px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.04)}
+  .tag{color:var(--sub);font-size:14px;margin:0 0 20px;line-height:1.55}
+  label{display:block;font-size:11px;color:var(--sub);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.7px;font-weight:600}
+  input{width:100%;padding:14px 15px;background:rgba(4,8,16,.6);border:1px solid var(--line);border-radius:13px;color:var(--ink);font-size:15px;outline:none;transition:.2s;font-family:inherit}
+  input:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(29,155,240,.18)}
+  input::placeholder{color:#4b5b72}
+  .row{display:flex;gap:10px;align-items:center}
+  .handle{flex:1}
+  button{border:0;border-radius:13px;font-size:15px;font-weight:600;cursor:pointer;transition:.2s;padding:14px 20px;font-family:inherit}
+  button:hover{transform:translateY(-1px)}
+  button:active{transform:translateY(0)}
+  button:disabled{opacity:.5;cursor:default;transform:none}
+  .primary{background:linear-gradient(135deg,#1d9bf0,#22d3ee);color:#031018;box-shadow:0 8px 24px rgba(29,155,240,.35)}
+  .primary:hover{box-shadow:0 12px 30px rgba(34,211,238,.45)}
+  .pay{background:linear-gradient(135deg,#1d9bf0,#0066ff);color:#fff;width:100%;box-shadow:0 8px 24px rgba(0,102,255,.4)}
+  details{margin-top:16px}
+  summary{cursor:pointer;color:var(--sub);font-size:13px;user-select:none}
+  .status{margin-top:14px;font-size:14px;color:var(--sub);min-height:20px}
+  .acct{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+  .avatar{width:52px;height:52px;border-radius:50%;border:2px solid var(--neon);object-fit:cover;background:#0a1020;box-shadow:0 0 18px rgba(29,155,240,.5)}
+  .acctName{font-weight:600;font-size:16px}
+  .acctSub{color:var(--sub);font-size:12px}
+  .report{white-space:pre-wrap;line-height:1.65;font-size:15px;margin-top:4px}
+  .locked{position:relative;margin-top:12px}
+  .blur{filter:blur(6px);user-select:none;pointer-events:none;max-height:210px;overflow:hidden;opacity:.7}
+  .lockbox{margin-top:16px;padding:22px;border:1px solid var(--line);border-radius:16px;text-align:center;background:rgba(4,10,20,.6)}
+  .lockbox h3{margin:0 0 6px;font-family:'Space Grotesk',sans-serif}
+  .lockbox p{margin:0 0 16px;color:var(--sub);font-size:14px}
+  .badge{display:inline-block;background:rgba(4,10,20,.7);border:1px solid var(--line);color:var(--neon2);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;margin-bottom:12px}
+  a{color:var(--neon2)}
+  #loader{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(3,6,14,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #loader.on{display:flex}
+  .loaderInner{text-align:center;position:relative}
+  .knotBox{position:relative;width:170px;height:170px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+  .ring{position:absolute;inset:-22px;border-radius:50%;background:conic-gradient(from 0deg,#0066ff,#22d3ee,#1d9bf0,#0a4a8f,#0066ff);filter:blur(22px);opacity:.85;animation:spin 4s linear infinite}
+  .knotWrap{position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center;animation:pulse 2.8s ease-in-out infinite}
+  .knot{width:150px;height:150px;background:linear-gradient(115deg,#eaf3ff,#ffffff,#22d3ee,#1d9bf0,#22d3ee,#ffffff,#eaf3ff);background-size:300% 100%;-webkit-mask:url("logo.png") center/contain no-repeat;mask:url("logo.png") center/contain no-repeat;filter:drop-shadow(0 0 14px rgba(34,211,238,.85));animation:flow 3s linear infinite}
+  .loadAvatar{width:46px;height:46px;border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:2px solid var(--neon2);object-fit:cover;box-shadow:0 0 16px rgba(34,211,238,.6);z-index:2}
+  .loadTxt{font-family:'Space Grotesk',sans-serif;font-size:20px;margin-top:26px;background:linear-gradient(90deg,#22d3ee,#1d9bf0,#22d3ee);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.5s linear infinite}
+  .loadSub{color:var(--sub);font-size:13px;margin-top:8px;letter-spacing:.3px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  @keyframes flow{0%{background-position:0% 0}100%{background-position:300% 0}}
+  @keyframes shine{to{background-position:200% center}}
+  @media(max-width:600px){.card{padding:22px}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="glow a"></div>
+<div class="glow b"></div>
+
+<div id="loader">
+  <div class="loaderInner">
+    <div class="knotBox">
+      <div class="ring"></div>
+      <span class="knotWrap"><span class="knot"></span></span>
+      <img id="loadAvatar" class="loadAvatar" alt="" onerror="this.style.display='none'">
+    </div>
+    <div class="loadTxt" id="loadTxt">Analyzing…</div>
+    <div class="loadSub" id="loadSub">Reading live profile…</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="brand">
+    <span class="markWrap"><img class="mark" src="logo.png" alt="Ritual"></span>
+    <h1>X Growth Coach</h1>
+  </div>
+
+  <div class="card">
+    <p class="tag">AI-powered growth analysis for any X account, with an on-chain paywall on Ritual Testnet. Enter a handle, get an instant read, then unlock the full playbook for 0.1 RITUAL.</p>
+    <label>X (Twitter) handle</label>
+    <div class="row">
+      <input class="handle" id="handle" placeholder="@yourhandle">
+      <button class="primary" id="go">Analyze</button>
+    </div>
+    <div class="status" id="status"></div>
+    <details>
+      <summary>⚙️ Settings (OpenRouter key & contract address)</summary>
+      <label>OpenRouter API key</label>
+      <input id="key" type="password" value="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" placeholder="free at openrouter.ai/keys">
+      <label>Ritual contract address</label>
+      <input id="addr" value="0xB6d71f5e799A88b3b5adC36aDE98336A510DdDec" placeholder="0x... your deployed contract">
+    </details>
+  </div>
+
+  <div class="card" id="result" style="display:none">
+    <div class="acct">
+      <img id="avatar" class="avatar" alt="" onerror="this.style.display='none'">
+      <div>
+        <div class="acctName" id="acctName">@handle</div>
+        <div class="acctSub">X / Twitter account</div>
+      </div>
+    </div>
+    <span class="badge">Report ready</span>
+    <div class="report" id="preview"></div>
+    <div class="locked" id="lockedWrap">
+      <div class="report blur" id="full"></div>
+      <div class="lockbox">
+        <h3>🔒 Full report locked</h3>
+        <p>Unlock every growth idea and the full action plan for 0.1 RITUAL (testnet)</p>
+        <button class="pay" id="pay">Pay 0.1 RITUAL & unlock</button>
+        <div class="status" id="payStatus"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const CHAIN_HEX='0x7bb';
+const OR_URL='https://openrouter.ai/api/v1/chat/completions';
+const ABI=["function payToUnlock() payable","function paid(address) view returns (bool)"];
+let fullReport="";
+
+const cv=$('stars'),cx=cv.getContext('2d');let W,H,st=[],shoot=null;
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;st=[];const n=Math.min(240,Math.floor(W*H/8500));for(let i=0;i<n;i++)st.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,p:Math.random()*6.28,s:Math.random()*.018+.004,b:Math.random()<.28});}
+function frame(){cx.clearRect(0,0,W,H);for(const s of st){s.p+=s.s;const a=.35+.65*Math.abs(Math.sin(s.p));cx.globalAlpha=a;cx.fillStyle=s.b?'#7fd6ff':'#ffffff';cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.283);cx.fill();if(a>.92&&s.r>1){cx.globalAlpha=a*.22;cx.beginPath();cx.arc(s.x,s.y,s.r*3.2,0,6.283);cx.fill();}}if(!shoot&&Math.random()<.005)shoot={x:Math.random()*W,y:Math.random()*H*.5,vx:7+Math.random()*5,vy:2+Math.random()*2,l:0};if(shoot){const g=cx.createLinearGradient(shoot.x,shoot.y,shoot.x-shoot.vx*11,shoot.y-shoot.vy*11);g.addColorStop(0,'#cfeeff');g.addColorStop(1,'rgba(207,238,255,0)');cx.globalAlpha=1;cx.strokeStyle=g;cx.lineWidth=2;cx.beginPath();cx.moveTo(shoot.x,shoot.y);cx.lineTo(shoot.x-shoot.vx*11,shoot.y-shoot.vy*11);cx.stroke();shoot.x+=shoot.vx;shoot.y+=shoot.vy;shoot.l++;if(shoot.x>W||shoot.y>H||shoot.l>70)shoot=null;}cx.globalAlpha=1;requestAnimationFrame(frame);}
+resize();addEventListener('resize',resize);requestAnimationFrame(frame);
+
+function fmt(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');}
+function setStatus(el,html){$(el).innerHTML=html;}
+function showLoader(on){$('loader').classList.toggle('on',on);}
+function avatarUrl(h){return 'https://unavatar.io/twitter/'+h;}
+
+$('go').onclick=async()=>{
+  const key=$('key').value.trim();
+  let handle=$('handle').value.trim().replace(/^@/,'');
+  if(!key){setStatus('status','⚠️ Add your OpenRouter API key in Settings');return;}
+  if(!handle){setStatus('status','⚠️ Enter an X handle');return;}
+  $('go').disabled=true;setStatus('status','');
+  $('loadAvatar').src=avatarUrl(handle);$('loadAvatar').style.display='block';
+  $('loadTxt').textContent='Analyzing @'+handle;
+  $('loadSub').textContent='Reading live profile…';
+  showLoader(true);
+  let profile='';
+  try{ const pr=await fetch('https://r.jina.ai/https://syndication.twitter.com/srv/timeline-profile/screen-name/'+handle); if(pr.ok){profile=(await pr.text()).slice(0,4000);} }catch(_){}
+  if(profile.replace(/\s/g,'').length<250){ try{ const pr2=await fetch('https://r.jina.ai/https://x.com/'+handle); if(pr2.ok){profile=(await pr2.text()).slice(0,4000);} }catch(_){} }
+  const hasData=profile.replace(/\s/g,'').length>250;
+  const prompt='You are a world-class X (Twitter) growth strategist. '+(hasData?('Here is the REAL text scraped from @'+handle+' right now (it may contain menu/noise — ignore that, use only meaningful posts and bio):\n\n'+profile+'\n\nAnalyze STRICTLY from this text. Do NOT invent a niche or topic that is not present in the text.'):('Could not automatically read posts for @'+handle+' (X blocks reading without login). Do NOT invent the account niche. Start by honestly saying you could not read the posts automatically, so advice is general. Give universal growth recommendations.'))+' Answer in English, well structured with clear sections: Growth score (X/100 and the #1 barrier); What works / what does not; Best time to post; 5 post ideas with hooks. Be concise, no fluff.';
+  const models=['openrouter/free','meta-llama/llama-3.3-70b-instruct:free','google/gemini-2.0-flash-exp:free','mistralai/mistral-7b-instruct:free','deepseek/deepseek-chat-v3-0324:free'];
+  let out='',lastErr='';
+  for(let i=0;i<models.length && !out;i++){
+    $('loadSub').textContent='Thinking… (attempt '+(i+1)+'/'+models.length+')';
+    try{
+      const r=await fetch(OR_URL,{
+        method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'HTTP-Referer':'https://xgrowthcoach.app','X-Title':'X Growth Coach'},
+        body:JSON.stringify({model:models[i],messages:[{role:'user',content:prompt}]})});
+      const data=await r.json();
+      if(data.choices&&data.choices[0]&&data.choices[0].message){out=data.choices[0].message.content||'';}
+      else{lastErr=(data.error&&(data.error.message||JSON.stringify(data.error)))||('HTTP '+r.status);}
+    }catch(e){lastErr=e.message;}
+    if(!out) await new Promise(res=>setTimeout(res,1500));
+  }
+  showLoader(false);$('go').disabled=false;
+  if(!out){setStatus('status','❌ '+lastErr+' — free models are overloaded or the daily limit (50/day) is reached. Wait 1–2 min and try again.');return;}
+  fullReport=out;
+  $('avatar').src=avatarUrl(handle);$('avatar').style.display='block';
+  $('acctName').textContent='@'+handle;
+  const parts=fullReport.split('\n');
+  $('preview').innerHTML=fmt(parts.slice(0,3).join('\n'));
+  $('full').innerHTML=fmt(fullReport);
+  $('result').style.display='block';
+  $('result').scrollIntoView({behavior:'smooth'});
+};
+
+async function ensureRitual(){
+  const cid=await window.ethereum.request({method:'eth_chainId'});
+  if(cid===CHAIN_HEX)return;
+  try{await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:CHAIN_HEX}]});}
+  catch(e){
+    if(e.code===4902){await window.ethereum.request({method:'wallet_addEthereumChain',params:[{chainId:CHAIN_HEX,chainName:'Ritual Testnet',rpcUrls:['https://rpc.ritualfoundation.org'],nativeCurrency:{name:'RITUAL',symbol:'RITUAL',decimals:18},blockExplorerUrls:['https://explorer.ritualfoundation.org']}]});}
+    else throw e;
+  }
+}
+
+$('pay').onclick=async()=>{
+  const addr=$('addr').value.trim();
+  if(!window.ethereum){setStatus('payStatus','❌ MetaMask not detected. If the page is opened as file://, deploy to Vercel (see the page) or run a local server (Terminal: cd ~/Desktop && python3 -m http.server 8000) and open http://localhost:8000.');return;}
+  if(!ethers.isAddress(addr)){setStatus('payStatus','⚠️ Add the contract address in Settings');return;}
+  $('pay').disabled=true;
+  try{
+    setStatus('payStatus','Connecting wallet…');
+    await window.ethereum.request({method:'eth_requestAccounts'});
+    await ensureRitual();
+    const provider=new ethers.BrowserProvider(window.ethereum);
+    const signer=await provider.getSigner();
+    const c=new ethers.Contract(addr,ABI,signer);
+    setStatus('payStatus','Confirm the 0.1 RITUAL payment in MetaMask…');
+    const tx=await c.payToUnlock({value:ethers.parseEther('0.1')});
+    setStatus('payStatus','Waiting for confirmation…');
+    await tx.wait();
+    $('lockedWrap').innerHTML='<span class="badge">🔓 Unlocked</span><div class="report">'+fmt(fullReport)+'</div><p style="margin-top:12px;font-size:13px"><a href="https://explorer.ritualfoundation.org/tx/'+tx.hash+'" target="_blank">View transaction ↗</a></p>';
+  }catch(e){setStatus('payStatus','❌ '+(e.shortMessage||e.message));$('pay').disabled=false;}
+};
+</script>
+</body>
+</html>
